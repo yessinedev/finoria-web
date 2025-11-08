@@ -1,0 +1,12 @@
+{
+  "defaultEnv": "development",
+  "development": {
+    "driver": "pg",
+    "connectionString": {"ENV": "DATABASE_URL"}
+  },
+  "production": {
+    "driver": "pg",
+    "connectionString": {"ENV": "DATABASE_URL"}
+  }
+}
+
