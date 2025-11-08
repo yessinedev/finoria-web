@@ -18,14 +18,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, Save, Shield, Download, Upload, RefreshCw, CheckCircle, Percent, Image as ImageIcon } from "lucide-react";
+import { Building2, Save, Shield, Download, Upload, RefreshCw, CheckCircle, Percent, Image as ImageIcon, Users } from "lucide-react";
 import { db } from "@/lib/database";
 import { CompanyData } from "@/types/types";
 import { useToast } from "@/hooks/use-toast";
 import VatManagement from "./VatManagement";
+import RolesManagement from "@/components/roles/roles-management";
+import { ProtectedContent } from "@/components/common/ProtectedContent";
+import { usePermissions } from "@/hooks/use-permissions";
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const { hasPermission } = usePermissions();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
@@ -458,7 +462,7 @@ export default function SettingsPage() {
 
           {/* Tabs for Settings */}
           <Tabs defaultValue="company" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className={`grid w-full ${hasPermission("roles.read") ? "grid-cols-4" : "grid-cols-3"}`}>
               <TabsTrigger value="company" className="flex items-center gap-2">
                 <Building2 className="h-4 w-4" />
                 Entreprise
@@ -471,6 +475,12 @@ export default function SettingsPage() {
                 <Percent className="h-4 w-4" />
                 Taux de TVA
               </TabsTrigger>
+              {hasPermission("roles.read") && (
+                <TabsTrigger value="roles" className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Rôles & Permissions
+                </TabsTrigger>
+              )}
             </TabsList>
 
             {/* Company Tab */}
@@ -802,6 +812,13 @@ export default function SettingsPage() {
             <TabsContent value="taxes" className="space-y-6">
               <VatManagement />
             </TabsContent>
+
+            {/* Roles & Permissions Tab */}
+            <ProtectedContent permission="roles.read">
+              <TabsContent value="roles" className="space-y-6">
+                <RolesManagement />
+              </TabsContent>
+            </ProtectedContent>
           </Tabs>
         </div>
       </main>
