@@ -63,5 +63,27 @@ export const rolesService = {
   async setRolePermissions(id: number, permissionIds: number[]): Promise<Role> {
     return apiClient.put<Role>(`/roles/${id}/permissions`, { permissionIds });
   },
+
+  async createPermission(data: {
+    name: string;
+    resource: string;
+    action: string;
+    description?: string;
+  }): Promise<Permission> {
+    return apiClient.post<Permission>('/roles/permissions', data);
+  },
+
+  async updatePermission(id: number, data: {
+    name?: string;
+    resource?: string;
+    action?: string;
+    description?: string;
+  }): Promise<Permission> {
+    return apiClient.put<Permission>(`/roles/permissions/${id}`, data);
+  },
+
+  async deletePermission(id: number): Promise<void> {
+    return apiClient.delete(`/roles/permissions/${id}`);
+  },
 };
 

@@ -21,5 +21,10 @@ router.delete('/:id', requirePermission('roles.delete'), RolesController.deleteR
 router.get('/:id/permissions', RolesController.getRolePermissions);
 router.put('/:id/permissions', requirePermission('roles.update'), RolesController.setRolePermissions);
 
+// Permission management
+router.post('/permissions', requirePermission('roles.create'), RolesController.createPermission);
+router.put('/permissions/:id', requirePermission('roles.update'), RolesController.updatePermission);
+router.delete('/permissions/:id', requirePermission('roles.delete'), RolesController.deletePermission);
+
 export default router;
 

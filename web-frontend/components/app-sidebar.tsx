@@ -26,6 +26,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/auth-context";
 import { useRouter } from "next/navigation";
+import { usePermissions } from "@/hooks/use-permissions";
 
 export type NavigationItem =
   | "dashboard"
@@ -43,7 +44,9 @@ export type NavigationItem =
   | "supplier-payments"
   | "settings"
   | "units"
-  | "categories";
+  | "categories"
+  | "users"
+  | "roles";
 
 const navigationItems = [
   { id: "dashboard", label: "Tableau de bord", icon: BarChart3 },
@@ -106,6 +109,7 @@ export interface AppSidebarProps {
 export function AppSidebar({ activeView, setActiveView }: AppSidebarProps) {
   const { user, organization, logout } = useAuth();
   const router = useRouter();
+  const { hasPermission } = usePermissions();
   const [openGroups, setOpenGroups] = useState<{ [key: string]: boolean }>({
     "sales-management": true,
     purchases: true,
@@ -174,6 +178,10 @@ export function AppSidebar({ activeView, setActiveView }: AppSidebarProps) {
         return "/categories";
       case "units":
         return "/units";
+      case "users":
+        return "/users";
+      case "roles":
+        return "/settings"; // Roles management can be in settings for now
       default:
         return "#";
     }
@@ -268,6 +276,20 @@ export function AppSidebar({ activeView, setActiveView }: AppSidebarProps) {
               </Link>
             </SidebarMenuItem>
           ))}
+          {hasPermission("users.read") && (
+            <SidebarMenuItem>
+              <Link href={getRoute("users")} passHref className="block">
+                <SidebarMenuButton
+                  onClick={() => setActiveView("users")}
+                  isActive={activeView === "users"}
+                  className="w-full justify-start gap-3 px-3 py-2.5 font-medium hover:bg-primary/10 hover:text-primary transition-colors rounded-lg data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+                >
+                  <Users className="h-4 w-4" />
+                  <span className="text-sm">Utilisateurs</span>
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
 
         {user && organization && (

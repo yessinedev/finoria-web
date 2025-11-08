@@ -26,6 +26,7 @@ import { receptionNotesRoutes } from './routes/reception-notes.routes';
 import { deliveryReceiptsRoutes } from './routes/delivery-receipts.routes';
 import { paymentsRoutes } from './routes/payments.routes';
 import rolesRoutes from './routes/roles.routes';
+import usersRoutes from './routes/users.routes';
 
 const app = express();
 
@@ -84,6 +85,7 @@ app.use('/api/reception-notes', receptionNotesRoutes);
 app.use('/api/delivery-receipts', deliveryReceiptsRoutes);
 app.use('/api/payments', paymentsRoutes);
 app.use('/api/roles', rolesRoutes);
+app.use('/api/users', usersRoutes);
 
 // 404 handler
 app.use((req, res) => {

@@ -41,6 +41,91 @@ export class RolesService {
     return result.rows[0] || null;
   }
 
+  static async createPermission(data: {
+    name: string;
+    resource: string;
+    action: string;
+    description?: string;
+  }): Promise<Permission> {
+    // Check if permission with same resource and action already exists
+    const existing = await pool.query(
+      'SELECT * FROM permissions WHERE resource = $1 AND action = $2',
+      [data.resource, data.action]
+    );
+    
+    if (existing.rows.length > 0) {
+      throw new Error('Permission with this resource and action already exists');
+    }
+
+    const result = await pool.query(
+      `INSERT INTO permissions (name, resource, action, description)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [data.name, data.resource, data.action, data.description || null]
+    );
+    return result.rows[0];
+  }
+
+  static async updatePermission(
+    id: number,
+    data: {
+      name?: string;
+      resource?: string;
+      action?: string;
+      description?: string;
+    }
+  ): Promise<Permission | null> {
+    const updates: string[] = [];
+    const params: any[] = [id];
+    let paramIndex = 2;
+
+    if (data.name !== undefined) {
+      updates.push(`name = $${paramIndex++}`);
+      params.push(data.name);
+    }
+    if (data.resource !== undefined) {
+      updates.push(`resource = $${paramIndex++}`);
+      params.push(data.resource);
+    }
+    if (data.action !== undefined) {
+      updates.push(`action = $${paramIndex++}`);
+      params.push(data.action);
+    }
+    if (data.description !== undefined) {
+      updates.push(`description = $${paramIndex++}`);
+      params.push(data.description || null);
+    }
+
+    if (updates.length === 0) {
+      return this.getPermissionById(id);
+    }
+
+    const result = await pool.query(
+      `UPDATE permissions 
+       SET ${updates.join(', ')}
+       WHERE id = $1
+       RETURNING *`,
+      params
+    );
+
+    return result.rows[0] || null;
+  }
+
+  static async deletePermission(id: number): Promise<boolean> {
+    // Check if permission is in use by any roles
+    const inUseResult = await pool.query(
+      'SELECT 1 FROM role_permissions WHERE permission_id = $1 LIMIT 1',
+      [id]
+    );
+
+    if (inUseResult.rows.length > 0) {
+      throw new Error('Permission is in use by one or more roles and cannot be deleted');
+    }
+
+    const result = await pool.query('DELETE FROM permissions WHERE id = $1', [id]);
+    return result.rowCount > 0;
+  }
+
   // Roles
   static async getAllRoles(organizationId: number): Promise<Role[]> {
     const result = await pool.query(
@@ -87,6 +172,16 @@ export class RolesService {
     description?: string,
     isSystem: boolean = false
   ): Promise<Role> {
+    // Check if role with same name already exists in organization
+    const existing = await pool.query(
+      'SELECT * FROM roles WHERE organization_id = $1 AND name = $2',
+      [organizationId, name]
+    );
+    
+    if (existing.rows.length > 0) {
+      throw new Error('Role with this name already exists in this organization');
+    }
+
     const result = await pool.query(
       `INSERT INTO roles (organization_id, name, description, is_system)
        VALUES ($1, $2, $3, $4)
@@ -102,6 +197,18 @@ export class RolesService {
     name?: string,
     description?: string
   ): Promise<Role | null> {
+    // If name is being updated, check for duplicates
+    if (name !== undefined) {
+      const existing = await pool.query(
+        'SELECT * FROM roles WHERE organization_id = $1 AND name = $2 AND id != $3',
+        [organizationId, name, id]
+      );
+      
+      if (existing.rows.length > 0) {
+        throw new Error('Role with this name already exists in this organization');
+      }
+    }
+
     const updates: string[] = [];
     const params: any[] = [id, organizationId];
     let paramIndex = 3;
