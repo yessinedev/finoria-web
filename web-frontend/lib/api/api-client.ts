@@ -17,9 +17,19 @@ class ApiClient {
     this.client.interceptors.request.use(
       (config) => {
         if (typeof window !== 'undefined') {
-          const token = localStorage.getItem('authToken');
-          if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
+          try {
+            const token = localStorage.getItem('authToken');
+            if (token) {
+              config.headers.Authorization = `Bearer ${token}`;
+            } else {
+              // Log warning if token is missing for protected routes
+              const url = config.url || '';
+              if (url && !url.includes('/auth/')) {
+                console.warn('No auth token found in localStorage for request:', url);
+              }
+            }
+          } catch (error) {
+            console.error('Error reading token from localStorage:', error);
           }
         }
         return config;
@@ -33,23 +43,13 @@ class ApiClient {
     this.client.interceptors.response.use(
       (response) => response,
       (error: AxiosError) => {
-        if (error.response?.status === 401) {
-          // Unauthorized - clear token
-          if (typeof window !== 'undefined') {
-            const currentPath = window.location.pathname;
-            // Only redirect if not already on login/signup page
-            if (!currentPath.startsWith('/auth/login') && !currentPath.startsWith('/auth/signup')) {
-              localStorage.removeItem('authToken');
-              localStorage.removeItem('user');
-              localStorage.removeItem('organization');
-              window.location.href = '/auth/login';
-            } else {
-              // Just clear the tokens, don't redirect
-              localStorage.removeItem('authToken');
-              localStorage.removeItem('user');
-              localStorage.removeItem('organization');
-            }
-          }
+        // Handle both 401 (Unauthorized) and 403 (Forbidden) as authentication errors
+        // 403 is returned by the backend for invalid/expired tokens
+        // Note: We don't clear localStorage here - let the auth context handle it
+        // This prevents race conditions during initial auth check
+        if (error.response?.status === 401 || error.response?.status === 403) {
+          // Just reject the error - the auth context will handle clearing and redirecting
+          // This allows the auth context to manage the auth state properly
         }
         return Promise.reject(error);
       }

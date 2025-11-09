@@ -265,9 +265,20 @@ export class UsersService {
     const query = client?.query.bind(client) || pool.query.bind(pool);
 
     // Verify user belongs to organization
-    const user = await AuthService.findUserById(userId, organizationId);
-    if (!user) {
-      throw new Error('User not found or does not belong to organization');
+    // If client is provided (transaction context), use it to verify user
+    if (client) {
+      const userResult = await client.query(
+        'SELECT id FROM users WHERE id = $1 AND organization_id = $2',
+        [userId, organizationId]
+      );
+      if (userResult.rows.length === 0) {
+        throw new Error('User not found or does not belong to organization');
+      }
+    } else {
+      const user = await AuthService.findUserById(userId, organizationId);
+      if (!user) {
+        throw new Error('User not found or does not belong to organization');
+      }
     }
 
     // Verify role belongs to organization

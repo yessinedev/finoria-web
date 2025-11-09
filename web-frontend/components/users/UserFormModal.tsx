@@ -161,15 +161,15 @@ export default function UserFormModal({
           <div className="space-y-2">
             <Label htmlFor="userRole">Rôle</Label>
             <Select
-              value={formData.roleId?.toString() || ""}
-              onValueChange={(value) => handleFieldChange("roleId", value ? parseInt(value) : undefined)}
+              value={formData.roleId?.toString() || "none"}
+              onValueChange={(value) => handleFieldChange("roleId", value === "none" ? undefined : parseInt(value))}
               disabled={loadingRoles}
             >
               <SelectTrigger id="userRole">
                 <SelectValue placeholder="Sélectionner un rôle" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Aucun rôle</SelectItem>
+                <SelectItem value="none">Aucun rôle</SelectItem>
                 {roles.map((role) => (
                   <SelectItem key={role.id} value={role.id.toString()}>
                     {role.name}
