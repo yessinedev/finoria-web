@@ -30,12 +30,20 @@ export default function SignupPage() {
 
     try {
       const data = await authService.signup(formData);
-      login(data);
-      toast({
-        title: 'Success',
-        description: 'Account created successfully',
-      });
-      router.push('/dashboard');
+      const success = await login(formData.email, formData.password, formData.organizationSlug);
+      if (success) {
+        toast({
+          title: 'Success',
+          description: 'Account created successfully',
+        });
+        router.push('/dashboard');
+      } else {
+        toast({
+          title: 'Error',
+          description: 'Account created but login failed',
+          variant: 'destructive',
+        });
+      }
     } catch (error: any) {
       toast({
         title: 'Error',

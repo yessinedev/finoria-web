@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { useAuth } from '@/lib/auth/auth-context';
-import { authService } from '@/lib/api/auth.service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,7 +12,8 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, isAuthenticated, isLoading } = useAuth();
+  const { data: session, status } = useSession();
+  const { login } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -23,27 +24,34 @@ export default function LoginPage() {
 
   // Redirect to dashboard if already authenticated
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    if (status === 'authenticated') {
       router.push('/dashboard');
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const data = await authService.login(formData);
-      login(data);
-      toast({
-        title: 'Success',
-        description: 'Logged in successfully',
-      });
-      router.push('/dashboard');
+      const success = await login(formData.email, formData.password, formData.organizationSlug);
+      if (success) {
+        toast({
+          title: 'Success',
+          description: 'Logged in successfully',
+        });
+        router.push('/dashboard');
+      } else {
+        toast({
+          title: 'Error',
+          description: 'Failed to login',
+          variant: 'destructive',
+        });
+      }
     } catch (error: any) {
       toast({
         title: 'Error',
-        description: error.response?.data?.error || 'Failed to login',
+        description: error.message || 'Failed to login',
         variant: 'destructive',
       });
     } finally {

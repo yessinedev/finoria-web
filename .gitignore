@@ -1,0 +1,88 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Node
+# Ignore node_modules everywhere
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npmrc-debug
+
+# Build output
+dist/
+build/
+out/
+.next/
+.nuxt/
+.vite/
+.astro/
+.svelte-kit/
+.parcel-cache/
+.cache/
+public/build/
+coverage/
+reports/
+
+# Environment variables / secrets
+.env
+.env.*
+.env.local
+.env.*.local
+secrets.*
+credentials.json
+*.pem
+*.key
+
+# Logs
+logs/
+*.log
+
+# Dependency directories (monorepo safety)
+.pnpm-store/
+.pnp.js
+.pnp.cjs
+
+# Editor/IDE
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS generated files
+Icon?
+desktop.ini
+
+# Python (if any subprojects)
+__pycache__/
+*.py[cod]
+venv/
+env/
+ENV/
+.venv/
+pip-log.txt
+.python-version
+*.egg-info/
+
+# Misc
+*.tgz
+*.gz
+*.zip
+.DS_Store
+
+# Coverage reports
+coverage/
+coverage-final.json
+
+# Local dev server files
+*.local
+
+# Temporary files
+*.tmp
+*.temp
+*.swp

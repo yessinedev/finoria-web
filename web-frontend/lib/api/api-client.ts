@@ -1,4 +1,6 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
+import { getServerSession } from 'next-auth/next';
+import { auth } from '@/lib/auth/config';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -15,21 +17,33 @@ class ApiClient {
 
     // Request interceptor to add auth token
     this.client.interceptors.request.use(
-      (config) => {
+      async (config) => {
         if (typeof window !== 'undefined') {
+          // Client-side: get token from NextAuth session
           try {
-            const token = localStorage.getItem('authToken');
-            if (token) {
-              config.headers.Authorization = `Bearer ${token}`;
+            const response = await fetch('/api/auth/session');
+            const session = await response.json();
+            if (session?.accessToken) {
+              config.headers.Authorization = `Bearer ${session.accessToken}`;
             } else {
               // Log warning if token is missing for protected routes
               const url = config.url || '';
               if (url && !url.includes('/auth/')) {
-                console.warn('No auth token found in localStorage for request:', url);
+                console.warn('No auth token found in session for request:', url);
               }
             }
           } catch (error) {
-            console.error('Error reading token from localStorage:', error);
+            console.error('Error reading token from session:', error);
+          }
+        } else {
+          // Server-side: get token from NextAuth server session
+          try {
+            const session = await auth();
+            if (session?.accessToken) {
+              config.headers.Authorization = `Bearer ${session.accessToken}`;
+            }
+          } catch (error) {
+            console.error('Error reading server session:', error);
           }
         }
         return config;

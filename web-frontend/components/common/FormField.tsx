@@ -17,6 +17,7 @@ interface FormFieldProps {
   onFocus?: (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void
   min?: string | number
   max?: string | number
+  disabled?: boolean
 }
 
 export const FormField: React.FC<FormFieldProps> = ({
@@ -33,6 +34,7 @@ export const FormField: React.FC<FormFieldProps> = ({
   onFocus,
   min,
   max,
+  disabled = false,
 }) => (
   <div className={className}>
     <Label htmlFor={id}>{label}</Label>
@@ -45,6 +47,7 @@ export const FormField: React.FC<FormFieldProps> = ({
         placeholder={placeholder}
         rows={3}
         required={required}
+        disabled={disabled}
       />
     ) : (
       <Input
@@ -57,6 +60,7 @@ export const FormField: React.FC<FormFieldProps> = ({
         required={required}
         min={min}
         max={max}
+        disabled={disabled}
       />
     )}
     {error && <div className="text-xs text-red-600 mt-1">{error}</div>}
