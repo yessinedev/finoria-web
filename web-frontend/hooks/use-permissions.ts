@@ -1,11 +1,11 @@
-import { useAuth } from '@/lib/auth/auth-context';
+import { useAuthWithHydration } from '@/hooks/use-auth-hydration';
 import { useMemo } from 'react';
 
 /**
  * Hook to check user permissions
  */
 export function usePermissions() {
-  const { user } = useAuth();
+  const { user } = useAuthWithHydration();
 
   const permissions = useMemo(() => {
     return new Set(user?.permissions || []);

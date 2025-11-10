@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useAuth } from "@/lib/auth/auth-context";
+import { useAuthWithHydration } from "@/hooks/use-auth-hydration";
 import { useRouter } from "next/navigation";
 import { usePermissions } from "@/hooks/use-permissions";
 
@@ -107,7 +107,7 @@ export interface AppSidebarProps {
 }
 
 export function AppSidebar({ activeView, setActiveView }: AppSidebarProps) {
-  const { user, organization, logout } = useAuth();
+  const { user, organization, logout, isLoading } = useAuthWithHydration();
   const router = useRouter();
   const { hasPermission } = usePermissions();
   const [openGroups, setOpenGroups] = useState<{ [key: string]: boolean }>({
@@ -186,6 +186,28 @@ export function AppSidebar({ activeView, setActiveView }: AppSidebarProps) {
         return "#";
     }
   };
+
+  // Prevent hydration mismatch
+  if (isLoading) {
+    return (
+      <Sidebar className="border-r border-border/40" collapsible="offcanvas" variant="inset">
+        <SidebarHeader className="border-b border-border/40 px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+              <Building2 className="h-5 w-5 text-primary" />
+            </div>
+            <div className="flex flex-col">
+              <h1 className="font-bold text-lg tracking-tight">Finoria</h1>
+              <p className="text-xs text-muted-foreground font-medium">Gestion & Facturation</p>
+            </div>
+          </div>
+        </SidebarHeader>
+        <SidebarContent className="py-4 px-3">
+          <div className="text-center text-muted-foreground">Loading...</div>
+        </SidebarContent>
+      </Sidebar>
+    );
+  }
 
   return (
     <Sidebar className="border-r border-border/40" collapsible="offcanvas" variant="inset">

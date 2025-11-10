@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/lib/auth/auth-context';
+import { useAuthWithHydration } from '@/hooks/use-auth-hydration';
 import { authService } from '@/lib/api/auth.service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 
 export default function SignupPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, isLoading } = useAuthWithHydration();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -54,6 +54,25 @@ export default function SignupPage() {
       setLoading(false);
     }
   };
+
+  // Prevent hydration mismatch
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <Building2 className="h-8 w-8 text-primary" />
+              <span className="text-xl font-semibold text-foreground">Finoria</span>
+            </div>
+            <h1 className="text-2xl font-bold text-foreground mb-2">Create your account</h1>
+            <p className="text-muted-foreground">Get started with Finoria</p>
+          </div>
+          <div className="text-center text-muted-foreground">Loading...</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
